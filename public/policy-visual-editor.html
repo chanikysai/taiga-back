@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Policy Visual Editor</title>
     <link rel="stylesheet" href="/static/css/policy-visual-editor.css">
+    <!-- Link to the new template selector CSS -->
+    <link rel="stylesheet" href="/static/css/template-selector.css">
 </head>
 <body>
     <div id="policy-editor-container">
@@ -16,6 +18,12 @@
             </div>
         </header>
         <main class="editor-main">
+            <!-- Added template selector container here -->
+            <div id="template-selector-container">
+                <!-- Content will be loaded by template-selector.js -->
+                <!-- Placeholder for loading state, empty state, error state -->
+            </div>
+
             <div id="policy-canvas" class="policy-canvas">
                 <div id="policy-empty-state" class="empty-state">
                     <svg class="icon icon-policy">
@@ -61,6 +69,8 @@
     </div>
 
     <script src="/static/js/policy-visual-editor.js"></script>
+    <!-- Link to the new template selector JavaScript -->
+    <script src="/static/js/template-selector.js"></script>
     <!-- Placeholder for SVGs, real implementation would use an SVG sprite -->
     <svg style="display: none;">
         <symbol id="policy-icon" viewBox="0 0 24 24"><path d="M12 2L2 12h5v10h10v-10h5L12 2zm1 10h-4v6h4v-6z"></path></symbol>

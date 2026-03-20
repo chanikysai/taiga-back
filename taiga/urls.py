@@ -9,6 +9,9 @@ from .routers import router
 # Import the playground app's URLs
 from taiga.playground import urls as playground_urls
 
+# Import the policy templates API view
+from taiga.policy_templates.api import PolicyTemplatesListView
+
 
 ##############################################
 # Default
@@ -16,6 +19,8 @@ from taiga.playground import urls as playground_urls
 
 urlpatterns = [
     path('api/v1/', include(router.urls)),
+    # Add the new policy templates API endpoint
+    path('api/v1/policy-templates/', PolicyTemplatesListView.as_view(), name='policy-templates-list'),
     path('admin/', admin.site.urls),
     # Include playground app URLs
     path('taiga/playground/', include(playground_urls)),

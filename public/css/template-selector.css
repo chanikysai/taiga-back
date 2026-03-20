@@ -1,0 +1,231 @@
+/* public/css/template-selector.css */
+
+:root {
+  --color-primary: #6366f1; /* indigo */
+  --color-primary-hover: #4f46e5;
+  --color-bg: #f9fafb; /* Very light gray */
+  --color-surface: #ffffff; /* White */
+  --color-border: #e5e7eb; /* Light gray */
+  --color-text: #111827; /* Dark gray/black */
+  --color-muted: #6b7280; /* Gray */
+  --color-error: #ef4444; /* Red */
+  --color-success: #22c55e; /* Green */
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+
+  font-family: var(--font-family-sans);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+/* Base styles for cards */
+.template-selector-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s ease-in-out;
+}
+
+.template-selector-card:hover {
+  transform: translateY(-5px);
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--color-primary);
+}
+
+.card-description {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
+  text-align: center;
+  text-decoration: none; /* For anchor tags used as buttons */
+}
+
+.btn:hover {
+  filter: brightness(90%); /* Slightly darker */
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-muted); /* Darker gray for hover */
+}
+
+/* Skeleton Loading State */
+.skeleton-card {
+  background-color: var(--color-surface);
+  animation: pulse 1.5s infinite;
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.skeleton-title {
+  height: 24px;
+  width: 70%;
+  background-color: #e0e0e0; /* Light gray background for skeleton */
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+}
+
+.skeleton-description {
+  height: 16px;
+  width: 90%;
+  background-color: #e0e0e0;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+
+.skeleton-button {
+  height: 40px;
+  width: 120px;
+  background-color: #d0d0d0;
+  border-radius: var(--radius);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Empty and Error States */
+.empty-state, .error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+.empty-state svg, .error-state svg {
+  margin-bottom: 16px;
+}
+
+.empty-state p, .error-state p {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+}
+
+.error-state p.text-error {
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.text-muted {
+  color: var(--color-muted);
+}
+
+.text-error {
+  color: var(--color-error);
+}
+
+.mt-4 {
+  margin-top: 16px; /* Corresponds to '4' in a typical spacing scale */
+}
+
+/* Sections for RBAC/ABAC templates */
+.template-section {
+  margin-bottom: 30px;
+}
+
+.template-section h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: var(--color-primary);
+  border-bottom: 2px solid var(--color-border);
+  padding-bottom: 10px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .template-selector-card {
+    padding: 18px;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+  }
+
+  .card-description {
+    font-size: 0.85rem;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+
+  .skeleton-title, .skeleton-description, .skeleton-button {
+    width: 100%;
+    height: 20px; /* Adjust height for smaller screens */
+  }
+  .skeleton-button {
+      height: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .template-selector-card {
+    margin-bottom: 15px;
+  }
+
+  .template-section h2 {
+    font-size: 1.3rem;
+  }
+}
