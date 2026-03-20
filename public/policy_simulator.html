@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policy Simulator</title>
+    <link rel="stylesheet" href="/public/css/policy_simulator.css">
+    <!-- Link to global CSS if available, e.g., 'Inter' font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Policy Simulator</h1>
+        <div class="simulation-area">
+            <div class="input-section card">
+                <h2>Simulation Inputs</h2>
+                <form id="simulation-form">
+                    <div class="form-group">
+                        <label for="user-id">User ID</label>
+                        <input type="text" id="user-id" name="user-id" required placeholder="e.g., user-123">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-name">User Name</label>
+                        <input type="text" id="user-name" name="user-name" placeholder="e.g., Alice">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-roles">User Roles (comma-separated)</label>
+                        <input type="text" id="user-roles" name="user-roles" placeholder="e.g., admin,editor">
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-id">Resource ID</label>
+                        <input type="text" id="resource-id" name="resource-id" required placeholder="e.g., doc-abc">
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-type">Resource Type</label>
+                        <input type="text" id="resource-type" name="resource-type" required placeholder="e.g., document">
+                    </div>
+                    <div class="form-group">
+                        <label for="action">Action</label>
+                        <select id="action" name="action" required>
+                            <option value="read">Read</option>
+                            <option value="write">Write</option>
+                            <option value="delete">Delete</option>
+                            <option value="list">List</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="context">Context (JSON)</label>
+                        <textarea id="context" name="context" rows="4" placeholder='e.g., {"tenant_id": "tnt-xyz", "project_id": "proj-1"}'></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Run Simulation</button>
+                </form>
+            </div>
+
+            <div class="results-section card" id="results-section" style="display: none;">
+                <h2>Simulation Results</h2>
+                <div id="loading-state" class="loading-state">
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                </div>
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <span class="icon">🧰</span>
+                    <p>No simulation results yet. Run a policy simulation to see outcomes.</p>
+                </div>
+                <div id="error-state" class="error-state" style="display: none;">
+                    <span class="icon">⚠️</span>
+                    <p>An error occurred during simulation.</p>
+                    <p id="error-message"></p>
+                    <button class="btn btn-secondary retry-btn">Retry</button>
+                </div>
+                <div id="simulation-output" style="display: none;">
+                    <div class="decision-summary">
+                        <h3>Decision: <span id="policy-decision"></span></h3>
+                    </div>
+                    <div class="policy-snippets-container">
+                        <h4>Policy Snippets:</h4>
+                        <ul id="policy-snippets-list">
+                            <!-- Snippets will be loaded here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/js/policy_simulator.js"></script>
+</body>
+</html>

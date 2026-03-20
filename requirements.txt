@@ -200,7 +200,7 @@ sampledata==0.3.7
     # via django-sampledatahelper
 scikit-image==0.24.0
     # via psd-tools
-scipy==1.15.3
+scipy==1.13.1
     # via
     #   psd-tools
     #   scikit-image
