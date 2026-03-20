@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policy Enforcement Dashboard</title>
+    <link rel="stylesheet" href="/public/css/enforcementDashboard.css">
+    <!-- Link to a common CSS file if one exists for shared styles/tokens -->
+    <!-- <link rel="stylesheet" href="/public/css/common.css"> -->
+    <!-- For a simple chart, we might use a lightweight library or draw with Canvas/SVG -->
+    <!-- Let's assume a simple JS-based chart or basic text display for now -->
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Policy Enforcement Dashboard</h1>
+            <div class="dashboard-header-actions">
+                <button id="refresh-button" class="btn btn-primary">Refresh</button>
+                <span id="last-updated"></span>
+            </div>
+        </header>
+
+        <main class="dashboard-main">
+            <div id="loading-indicator" class="loading-state">
+                <div class="spinner"></div>
+                <p>Loading metrics...</p>
+            </div>
+
+            <div id="error-state" class="error-state" style="display: none;">
+                <h2>Error Loading Metrics</h2>
+                <p id="error-message"></p>
+                <button id="retry-button" class="btn btn-secondary">Retry</button>
+            </div>
+
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9.172 16.172L5 19.745M14.828 16.172a4 4 0 10-5.656 0M14.828 16.172L19 19.745M3 12a9 9 0 1118 0 9 9 0 01-18 0zm6.28-7.654a2.5 2.5 0 013.15.315m7.754 1.83a7.5 7.5 0 00-10.714 0"></path></svg>
+                <p>No policy enforcement data available yet.</p>
+                <p>Start evaluating policies to see metrics.</p>
+            </div>
+
+            <div id="dashboard-content" style="display: none;">
+                <div class="metrics-summary card">
+                    <h3>Overall Summary</h3>
+                    <div class="summary-grid">
+                        <div>
+                            <strong>Total Evaluations:</strong> <span id="total-evaluations">0</span>
+                        </div>
+                        <div>
+                            <strong>Success Rate:</strong> <span id="success-rate">0%</span>
+                        </div>
+                        <div>
+                            <strong>Average Latency:</strong> <span id="avg-latency">0 ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-details card">
+                    <h3>Recent Evaluations</h3>
+                    <table id="evaluations-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Decision</th>
+                                <th>Success</th>
+                                <th>Latency (ms)</th>
+                                <th>Error</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Placeholder for charts if a charting library is added -->
+                <!-- <div class="metrics-charts card">
+                    <h3>Trends</h3>
+                    <div id="latency-chart"></div>
+                    <div id="decision-distribution-chart"></div>
+                </div> -->
+            </div>
+        </main>
+    </div>
+
+    <script src="/public/js/enforcementDashboard.js"></script>
+</body>
+</html>
