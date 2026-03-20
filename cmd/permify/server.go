@@ -30,6 +30,7 @@ import (
 	"taiga-back/pkg/services/roles"    // Placeholder service for role management
 	"taiga-back/pkg/services/groups"   // Placeholder service for group management
 	"taiga-back/pkg/services/policies" // Placeholder service for policy management
+	"taiga-back/pkg/storage/postgres" // Import for postgres storage
 )
 
 // Global variables for dependencies
@@ -60,8 +61,8 @@ func init() {
 	// These services would interact with the actual data storage and business logic.
 	// For now, they are just initialized.
 	log.Println("INFO: Initializing placeholder services...")
-	roleService = roles.NewService(/* dependencies */)
-	groupService = groups.NewService(/* dependencies */)
+	roleService = roles.NewService(postgres.NewInMemoryRoleStorage())
+	groupService = groups.NewService(postgres.NewInMemoryGroupStorage())
 	policyService = policies.NewService(/* dependencies */)
 	log.Println("INFO: Placeholder services initialized.")
 
@@ -236,37 +237,28 @@ func handleCreateRole(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 
-	// In a real implementation, call the service:
-	// createdRole, err := roleService.CreateRole(r.Context(), &req)
-	// For now, stubbing response:
-	createdRole := &permify_pb.Role{
-		Id:   "generated-role-id-123", // Placeholder ID
-		Name: req.Role.Name,
-		// Copy other fields from req.Role if necessary
+	createdRoleResp, err := roleService.CreateRole(r.Context(), &req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error creating role: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(createdRole)
+	json.NewEncoder(w).Encode(createdRoleResp.Role)
 }
 
 func handleListRoles(w http.ResponseWriter, r *http.Request) {
-	// For list operations, resourceID is often not applicable or is empty.
-	// The authz middleware needs to handle this.
-	// The extractRoleID function will return "" for list operations.
-	// The actual request object might contain query parameters for filtering/pagination.
-	// e.g., req := &permify_pb.ListRolesRequest{}
+	req := &permify_pb.ListRolesRequest{}
 
-	// Call the service:
-	// rolesList, err := roleService.ListRoles(r.Context(), req)
-	// Stubbing response:
-	rolesList := &permify_pb.ListRolesResponse{
-		Roles: []*permify_pb.Role{
-			{Id: "role-1", Name: "Viewer"},
-			{Id: "role-2", Name: "Editor"},
-		},
+	rolesListResp, err := roleService.ListRoles(r.Context(), req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error listing roles: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(rolesList)
+	json.NewEncoder(w).Encode(rolesListResp)
 }
 
 func handleGetRole(w http.ResponseWriter, r *http.Request) {
@@ -275,24 +267,21 @@ func handleGetRole(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if roleID == "" { // Should not happen with /{role_id}
+	if roleID == "" {
 		http.Error(w, "Role ID is required", http.StatusBadRequest)
 		return
 	}
 
-	var req permify_pb.GetRoleRequest
-	req.RoleId = roleID
+	req := &permify_pb.GetRoleRequest{RoleId: roleID}
 
-	// Call the service:
-	// role, err := roleService.GetRole(r.Context(), &req)
-	// Stubbing response:
-	role := &permify_pb.Role{
-		Id:   roleID,
-		Name: "Admin",
-		// Other fields...
+	getRoleResp, err := roleService.GetRole(r.Context(), req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error getting role: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(role)
+	json.NewEncoder(w).Encode(getRoleResp.Role)
 }
 
 func handleUpdateRole(w http.ResponseWriter, r *http.Request) {
@@ -308,22 +297,20 @@ func handleUpdateRole(w http.ResponseWriter, r *http.Request) {
 
 	var req permify_pb.UpdateRoleRequest
 	req.RoleId = roleID
-	if err := json.NewDecoder(r.Body).Decode(&req.Role); err != nil { // Assuming Role is directly in body
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, fmt.Sprintf("Invalid request body: %v", err), http.StatusBadRequest)
 		return
 	}
 	defer r.Body.Close()
 
-	// Call the service:
-	// updatedRole, err := roleService.UpdateRole(r.Context(), &req)
-	// Stubbing response:
-	updatedRole := &permify_pb.Role{
-		Id:   roleID,
-		Name: req.Role.Name,
-		// Other fields...
+	updateRoleResp, err := roleService.UpdateRole(r.Context(), &req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error updating role: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(updatedRole)
+	json.NewEncoder(w).Encode(updateRoleResp.Role)
 }
 
 func handleDeleteRole(w http.ResponseWriter, r *http.Request) {
@@ -337,10 +324,14 @@ func handleDeleteRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req permify_pb.DeleteRoleRequest
-	req.RoleId = roleID
+	req := &permify_pb.DeleteRoleRequest{RoleId: roleID}
 
-	// _, err = roleService.DeleteRole(r.Context(), &req)
+	_, err = roleService.DeleteRole(r.Context(), req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error deleting role: %v", err), http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusNoContent)
 }
@@ -355,29 +346,28 @@ func handleCreateGroup(w http.ResponseWriter, r *http.Request) {
 	}
 	defer r.Body.Close()
 
-	// createdGroup, err := groupService.CreateGroup(r.Context(), &req)
-	// Stubbing response:
-	createdGroup := &permify_pb.Group{
-		Id:   "generated-group-id-456",
-		Name: req.Group.Name,
+	createdGroupResp, err := groupService.CreateGroup(r.Context(), &req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error creating group: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(createdGroup)
+	json.NewEncoder(w).Encode(createdGroupResp.Group)
 }
 
 func handleListGroups(w http.ResponseWriter, r *http.Request) {
-	// req := &permify_pb.ListGroupsRequest{}
-	// groupsList, err := groupService.ListGroups(r.Context(), req)
-	// Stubbing response:
-	groupsList := &permify_pb.ListGroupsResponse{
-		Groups: []*permify_pb.Group{
-			{Id: "group-1", Name: "Admins"},
-			{Id: "group-2", Name: "Developers"},
-		},
+	req := &permify_pb.ListGroupsRequest{}
+
+	groupsListResp, err := groupService.ListGroups(r.Context(), req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error listing groups: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(groupsList)
+	json.NewEncoder(w).Encode(groupsListResp)
 }
 
 func handleGetGroup(w http.ResponseWriter, r *http.Request) {
@@ -391,21 +381,16 @@ func handleGetGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req permify_pb.GetGroupRequest
-	req.GroupId = groupID
+	req := &permify_pb.GetGroupRequest{GroupId: groupID}
 
-	// group, err := groupService.GetGroup(r.Context(), &req)
-	// Stubbing response:
-	group := &permify_pb.Group{
-		Id:   groupID,
-		Name: "Project Managers",
-		Members: []*permify_pb.Subject{
-			{Type: "user", Id: "user-a"},
-			{Type: "user", Id: "user-b"},
-		},
+	getGroupResp, err := groupService.GetGroup(r.Context(), req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error getting group: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(group)
+	json.NewEncoder(w).Encode(getGroupResp.Group)
 }
 
 func handleUpdateGroup(w http.ResponseWriter, r *http.Request) {
@@ -421,21 +406,20 @@ func handleUpdateGroup(w http.ResponseWriter, r *http.Request) {
 
 	var req permify_pb.UpdateGroupRequest
 	req.GroupId = groupID
-	if err := json.NewDecoder(r.Body).Decode(&req.Group); err != nil { // Assuming Group is directly in body
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, fmt.Sprintf("Invalid request body: %v", err), http.StatusBadRequest)
 		return
 	}
 	defer r.Body.Close()
 
-	// updatedGroup, err := groupService.UpdateGroup(r.Context(), &req)
-	// Stubbing response:
-	updatedGroup := &permify_pb.Group{
-		Id:   groupID,
-		Name: req.Group.Name,
-		Members: req.Group.Members, // Use updated members
+	updateGroupResp, err := groupService.UpdateGroup(r.Context(), &req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error updating group: %v", err), http.StatusInternalServerError)
+		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(updatedGroup)
+	json.NewEncoder(w).Encode(updateGroupResp.Group)
 }
 
 func handleDeleteGroup(w http.ResponseWriter, r *http.Request) {
@@ -449,10 +433,14 @@ func handleDeleteGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req permify_pb.DeleteGroupRequest
-	req.GroupId = groupID
+	req := &permify_pb.DeleteGroupRequest{GroupId: groupID}
 
-	// _, err = groupService.DeleteGroup(r.Context(), &req)
+	_, err = groupService.DeleteGroup(r.Context(), req)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Error deleting group: %v", err), http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusNoContent)
 }

@@ -15,12 +15,12 @@ from unittest.mock import patch, MagicMock
 
 from taiga.projects.models import Project
 from taiga.projects.notifications.models import (
-    NotifyPolicy, NotifyPolicyVersion, AuditLog, AuditLogAction, NotifyLevel
+    NotifyPolicy, NotifyLevel
 )
+from taiga.permissions.models import AuditLog, AuditLogAction
 # Assuming these serializers are defined in taiga/projects/notifications/serializers.py
 from taiga.projects.notifications.serializers import (
-    NotifyPolicySerializer, NotifyPolicyVersionSerializer, AuditLogSerializer,
-    NotifyPolicyVersionListSerializer, AuditLogListSerializer, RevertPolicyRequestSerializer
+    NotifyPolicySerializer, RevertPolicyRequestSerializer
 )
 
 User = get_user_model()
@@ -210,7 +210,7 @@ class NotifyPolicyAPIEndpointTests(TestCase):
         v2_current_after_update = self.notify_policy.current_version # This is v2
 
         # Store v1 for reverting
-        v1_to_revert_to = NotifyPolicyVersion.objects.get(pk=self.initial_version_id)
+        v1_to_revert_to = self.initial_version
 
         revert_data = {
             'version_id': str(v1_to_revert_to.version_id),

@@ -13,8 +13,9 @@ import uuid
 
 from taiga.projects.models import Project
 from taiga.projects.notifications.models import (
-    NotifyPolicy, NotifyPolicyVersion, AuditLog, AuditLogAction, NotifyLevel
+    NotifyPolicy, NotifyLevel
 )
+from taiga.permissions.models import AuditLog, AuditLogAction
 from taiga.projects.notifications.choices import NOTIFY_LEVEL_CHOICES # Import choices if needed directly
 from unittest.mock import patch, MagicMock
 
@@ -276,7 +277,7 @@ class NotifyPolicyModelTests(TestCase):
         version = policy.current_version
 
         # Expected format based on model's __str__ method
-        expected_str = f"Version {version.version_id} of {policy.project.name} ({version.created_at.strftime('%Y-%m-%d %H:%M')})"
+        expected_str = f"Policy #{version.pk} v{version.version_id} of {policy.project.name} ({version.created_at.strftime('%Y-%m-%d %H:%M')})"
         self.assertEqual(str(version), expected_str)
 
     def test_audit_log_str_representation(self):
@@ -289,7 +290,7 @@ class NotifyPolicyModelTests(TestCase):
         version = policy.current_version
         audit_log = AuditLog.objects.first() # The creation audit log
 
-        # Expected string format from AuditLog.__str__ and NotifyPolicyVersion.__str__
+
         expected_str_from_model = f"{audit_log.get_action_display()} on {str(version)} by {str(audit_log.user)} at {audit_log.timestamp}"
         self.assertEqual(str(audit_log), expected_str_from_model)
 

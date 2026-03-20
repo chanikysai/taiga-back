@@ -14,15 +14,18 @@ from django.utils import timezone
 
 from taiga.base.db.models.fields import JSONField
 from taiga.projects.history.choices import HISTORY_TYPE_CHOICES
+from taiga.projects.occ.mixins import OCCModelMixin
+from taiga.permissions.models import Policy, PolicyVersion
 
 from .choices import NOTIFY_LEVEL_CHOICES, NotifyLevel
 
 
-class NotifyPolicy(models.Model):
+class NotifyPolicy(OCCModelMixin, models.Model):
     """
     This class represents a persistence for
     project user notifications preference.
     """
+    policy = models.OneToOneField(Policy, on_delete=models.CASCADE, related_name='notify_policy', null=True)
     project = models.ForeignKey("projects.Project", related_name="notify_policies", on_delete=models.CASCADE)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name="notify_policies", on_delete=models.CASCADE)
     notify_level = models.SmallIntegerField(choices=NOTIFY_LEVEL_CHOICES)
@@ -38,10 +41,65 @@ class NotifyPolicy(models.Model):
         ordering = ["created_at"]
 
     def save(self, *args, **kwargs):
-        if not self._importing or not self.modified_date:
-            self.modified_at = timezone.now()
+        is_new = self.pk is None
+        old_notify_policy = None
 
-        return super().save(*args, **kwargs)
+        if not is_new:
+            old_notify_policy = NotifyPolicy.objects.get(pk=self.pk)
+
+        super().save(*args, **kwargs)
+
+        if is_new:
+            policy_name = f"NotifyPolicy-{self.pk}-{self.project.slug}-{self.user.username}"
+            policy = Policy.objects.create(name=policy_name)
+            self.policy = policy
+            super().save(update_fields=['policy']) # Save the link to the new Policy
+
+        policy_definition = {
+            "notify_level": self.notify_level,
+            "live_notify_level": self.live_notify_level,
+            "web_notify_level": self.web_notify_level,
+            "project_id": self.project.pk,
+            "user_id": self.user.pk,
+        }
+
+        # Check for changes in relevant fields to create a new PolicyVersion
+        has_changed = False
+        if is_new:
+            has_changed = True
+        elif old_notify_policy:
+            if (old_notify_policy.notify_level != self.notify_level or
+                old_notify_policy.live_notify_level != self.live_notify_level or
+                old_notify_policy.web_notify_level != self.web_notify_level):
+                has_changed = True
+
+        if has_changed:
+            latest_version = self.policy.versions.order_by('-version').first()
+            new_version_number = (latest_version.version + 1) if latest_version else 1
+
+            PolicyVersion.objects.create(
+                policy=self.policy,
+                version=new_version_number,
+                definition=policy_definition,
+                created_by=self.user, # Assuming the user saving NotifyPolicy is the one creating the version
+                created_at=timezone.now()
+            )
+
+    @property
+    def current_version(self):
+        return self.policy.versions.order_by('-version').first()
+
+    @property
+    def previous_version(self):
+        current = self.current_version
+        if current and current.version > 1:
+            return self.policy.versions.get(version=current.version - 1)
+        return None
+
+    @property
+    def version_id(self):
+        current = self.current_version
+        return current.version if current else None
 
 
 class HistoryChangeNotification(models.Model):

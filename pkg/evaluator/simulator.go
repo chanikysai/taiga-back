@@ -72,9 +72,11 @@ type BenchmarkResult struct {
 func EvaluatePolicy(input SimulationInput) SimulationResult {
 	time.Sleep(time.Duration(50+time.Now().UnixNano()%50) * time.Millisecond) // Simulate 50-100ms latency
 
-	decision := false // Default to deny
-	var snippets []PolicySnippet
-	
+	// TODO: Integrate logic here for hierarchical roles and group memberships.
+	// This would involve:
+	// 1. Traversing role hierarchies to determine all effective roles for a user.
+	// 2. Checking group memberships for the user and any roles they possess.
+	// 3. Applying policies based on these expanded roles and memberships.
 	// Rule 1: Admins can read any resource
 	isAdmin := false
 	for _, role := range input.User.Roles {
