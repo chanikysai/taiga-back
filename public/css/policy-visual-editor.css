@@ -1,0 +1,351 @@
+:root {
+    --color-primary: #6366f1; --color-primary-hover: #4f46e5;
+    --color-bg: #f9fafb; --color-surface: #ffffff;
+    --color-border: #e5e7eb; --color-text: #111827; --color-muted: #6b7280;
+    --color-error: #ef4444; --color-success: #22c55e;
+    --radius: 8px; --radius-lg: 12px;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+    font-family: 'Inter', -apple-system, sans-serif;
+    box-sizing: border-box;
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: middle;
+}
+
+.editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sm);
+}
+
+.editor-header h1 {
+    margin: 0;
+    font-size: 1.5em;
+    color: var(--color-primary);
+}
+
+.header-actions .btn {
+    margin-left: 12px;
+}
+
+.editor-main {
+    display: grid;
+    grid-template-columns: 240px 1fr; /* Sidebar width, main content */
+    min-height: calc(100vh - 80px); /* Adjust for header height */
+    gap: 24px;
+    padding: 24px;
+}
+
+/* Responsive adjustment */
+@media (max-width: 768px) {
+    .editor-main {
+        grid-template-columns: 1fr; /* Stack sidebar on smaller screens */
+        padding: 16px;
+        gap: 16px;
+    }
+    .policy-sidebar {
+        width: 100%;
+        max-width: none;
+        order: 2; /* Move sidebar below canvas on mobile */
+    }
+    .policy-canvas {
+        order: 1;
+    }
+}
+
+.policy-canvas {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    min-height: 400px; /* Ensure canvas has a minimum height */
+    position: relative; /* For overlays */
+    overflow: hidden; /* To contain elements */
+}
+
+.empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--color-muted);
+}
+
+.empty-state .icon {
+    font-size: 3em;
+    margin-bottom: 16px;
+}
+
+.empty-state p {
+    margin-bottom: 16px;
+    font-size: 1.1em;
+}
+
+.element-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.element-item.draggable {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    cursor: grab;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.element-item.draggable:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.element-item.draggable:active {
+    cursor: grabbing;
+    box-shadow: var(--shadow-sm);
+}
+
+.policy-sidebar {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 240px; /* Fixed width for sidebar */
+}
+
+.policy-sidebar h2 {
+    margin-top: 0;
+    font-size: 1.2em;
+    color: var(--color-primary);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 8px;
+}
+
+.policy-details-panel {
+    margin-top: auto; /* Push to bottom */
+    flex-grow: 1;
+    background: var(--color-bg);
+    border-radius: var(--radius);
+    padding: 16px;
+    border: 1px dashed var(--color-muted);
+    display: flex;
+    flex-direction: column;
+}
+
+.policy-details-panel h3 {
+    margin-top: 0;
+    font-size: 1.1em;
+    color: var(--color-primary);
+}
+
+#policy-details-content {
+    color: var(--color-muted);
+    font-style: italic;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Buttons */
+.btn {
+    display: inline-block;
+    padding: 10px 16px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none;
+    text-align: center;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-hover);
+}
+
+.btn-primary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.btn-secondary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.btn-primary-sm, .btn-secondary-sm {
+    padding: 8px 12px;
+    font-size: 0.9em;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Loading and Error Overlays */
+.loading-overlay, .error-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: var(--radius-lg);
+    z-index: 10;
+}
+
+.loading-overlay p, .error-overlay p {
+    margin-top: 12px;
+    font-size: 1.1em;
+    color: var(--color-muted);
+}
+
+.error-overlay button {
+    margin-top: 16px;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3; /* Light grey */
+    border-top: 4px solid var(--color-primary); /* Blue */
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Styling for policy elements on canvas */
+.policy-rule {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    cursor: pointer; /* For selecting rule */
+}
+
+.policy-rule h4 {
+    margin-top: 0;
+    font-size: 1.1em;
+    color: var(--color-primary);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+.rule-element {
+    margin-bottom: 8px;
+    font-size: 0.95em;
+    color: var(--color-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rule-element .icon {
+    font-size: 1.2em;
+    color: var(--color-primary);
+}
+
+.rule-element span {
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+/* Details Panel Input Styles */
+#policy-details-content input[type="text"],
+#policy-details-content input[type="number"],
+#policy-details-content textarea {
+    width: 100%;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-sizing: border-box; /* Include padding and border in the element's total width and height */
+    font-family: inherit;
+    font-size: 1em;
+    color: var(--color-text);
+}
+
+#policy-details-content input[type="text"]:focus,
+#policy-details-content input[type="number"]:focus,
+#policy-details-content textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); /* Primary color with opacity */
+}
+
+#policy-details-content label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 500;
+    color: var(--color-text);
+}
+
+#policy-details-content textarea {
+    resize: vertical;
+    min-height: 80px;
+}

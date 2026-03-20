@@ -1,0 +1,82 @@
+# ./pkg/api/v1/permify.proto
+syntax = "proto3";
+
+package permify;
+
+// Placeholder for Permify API definitions.
+// This file will be updated with specific messages for policies,
+// subjects, resources, actions, and conditions as defined by the feature.
+
+// Define Subject message
+message Subject {
+  string type = 1;
+  string id = 2;
+}
+
+// Define Resource message
+message Resource {
+  string type = 1;
+  string id = 2;
+}
+
+// Define Action message
+message Action {
+  string name = 1;
+}
+
+// Define Condition message
+message Condition {
+  string expression = 1; // e.g., "time.hour > 12" or "user.role == 'admin'"
+}
+
+// Define PolicyRule message
+message PolicyRule {
+  // Subjects allowed to perform the action
+  repeated Subject subjects = 1;
+  // Resources on which the action is performed
+  repeated Resource resources = 2;
+  // Actions being performed
+  repeated Action actions = 3;
+  // Optional condition that must be met for the rule to apply
+  optional Condition condition = 4;
+}
+
+// Define Policy message
+message Policy {
+  string name = 1;
+  // A collection of rules that define the policy
+  repeated PolicyRule rules = 2;
+  // Optional: a JSON string representation of the policy
+  // This might be useful for storing the visual editor's state
+  string json_representation = 3;
+}
+
+// Define messages for API operations (e.g., CRUD for policies)
+message GetPolicyRequest {
+  string policy_name = 1;
+}
+
+message GetPolicyResponse {
+  Policy policy = 1;
+}
+
+message SavePolicyRequest {
+  Policy policy = 1;
+}
+
+message SavePolicyResponse {
+  Policy policy = 1; // The saved policy
+}
+
+message ListPoliciesRequest {}
+
+message ListPoliciesResponse {
+  repeated Policy policies = 1;
+}
+
+// Placeholder for service definitions if gRPC is used
+// service PolicyService {
+//   rpc GetPolicy(GetPolicyRequest) returns (GetPolicyResponse);
+//   rpc SavePolicy(SavePolicyRequest) returns (SavePolicyResponse);
+//   rpc ListPolicies(ListPoliciesRequest) returns (ListPoliciesResponse);
+// }

@@ -1,16 +1,13 @@
-# -*- coding: utf-8 -*-
-# This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. If a copy of the MPL was not distributed with this
-# file, You can obtain one at http://mozilla.org/MPL/2.0/.
-#
-# Copyright (c) 2021-present Kaleidos INC
-
+# ./taiga/urls.py (updated to include playground app)
 from django.conf import settings
 from django.urls import include, re_path
 from django.contrib import admin
 from django.urls import path
 
 from .routers import router
+
+# Import the playground app's URLs
+from taiga.playground import urls as playground_urls
 
 
 ##############################################
@@ -20,6 +17,8 @@ from .routers import router
 urlpatterns = [
     path('api/v1/', include(router.urls)),
     path('admin/', admin.site.urls),
+    # Include playground app URLs
+    path('taiga/playground/', include(playground_urls)),
 ]
 
 handler500 = "taiga.base.api.views.api_server_error"
@@ -70,3 +69,4 @@ if settings.DEBUG:
     # Hardcoded only for development server
     urlpatterns += staticfiles_urlpatterns(prefix="/static/")
     urlpatterns += mediafiles_urlpatterns(prefix="/media/")
+

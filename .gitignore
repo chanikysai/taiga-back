@@ -22,3 +22,8 @@ static
 .direnv
 settings/config.py
 celerybeat-schedule
+.trippie/
+node_modules
+.next
+dist
+.agilint
