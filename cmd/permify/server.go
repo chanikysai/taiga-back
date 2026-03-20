@@ -99,23 +99,23 @@ func setupRouter() *mux.Router {
 	// These routes now use the authz middleware to protect them.
 
 	// Role Management Routes
-	r.HandleFunc("/api/v1/roles", handleListRoles).Methods("GET")
-	r.HandleFunc("/api/v1/roles", handleCreateRole).Methods("POST")
-	r.HandleFunc("/api/v1/roles/{role_id}", handleGetRole).Methods("GET")
-	r.HandleFunc("/api/v1/roles/{role_id}", handleUpdateRole).Methods("PUT")
-	r.HandleFunc("/api/v1/roles/{role_id}", handleDeleteRole).Methods("DELETE")
+	applyAuthzMiddleware(r, "/api/v1/roles", "POST", authz.ResourceTypeRole, authz.ActionCreate, handleCreateRole, extractRoleID)
+	applyAuthzMiddleware(r, "/api/v1/roles", "GET", authz.ResourceTypeRole, authz.ActionList, handleListRoles, extractRoleID)
+	applyAuthzMiddleware(r, "/api/v1/roles/{role_id}", "GET", authz.ResourceTypeRole, authz.ActionRead, handleGetRole, extractRoleID)
+	applyAuthzMiddleware(r, "/api/v1/roles/{role_id}", "PUT", authz.ResourceTypeRole, authz.ActionUpdate, handleUpdateRole, extractRoleID)
+	applyAuthzMiddleware(r, "/api/v1/roles/{role_id}", "DELETE", authz.ResourceTypeRole, authz.ActionDelete, handleDeleteRole, extractRoleID)
 
 	// Group Management Routes
-	r.HandleFunc("/api/v1/groups", handleListGroups).Methods("GET")
-	r.HandleFunc("/api/v1/groups", handleCreateGroup).Methods("POST")
-	r.HandleFunc("/api/v1/groups/{group_id}", handleGetGroup).Methods("GET")
-	r.HandleFunc("/api/v1/groups/{group_id}", handleUpdateGroup).Methods("PUT")
-	r.HandleFunc("/api/v1/groups/{group_id}", handleDeleteGroup).Methods("DELETE")
+	applyAuthzMiddleware(r, "/api/v1/groups", "POST", authz.ResourceTypeGroup, authz.ActionCreate, handleCreateGroup, extractGroupID)
+	applyAuthzMiddleware(r, "/api/v1/groups", "GET", authz.ResourceTypeGroup, authz.ActionList, handleListGroups, extractGroupID)
+	applyAuthzMiddleware(r, "/api/v1/groups/{group_id}", "GET", authz.ResourceTypeGroup, authz.ActionRead, handleGetGroup, extractGroupID)
+	applyAuthzMiddleware(r, "/api/v1/groups/{group_id}", "PUT", authz.ResourceTypeGroup, authz.ActionUpdate, handleUpdateGroup, extractGroupID)
+	applyAuthzMiddleware(r, "/api/v1/groups/{group_id}", "DELETE", authz.ResourceTypeGroup, authz.ActionDelete, handleDeleteGroup, extractGroupID)
 
 	// Policy Management Routes
-	r.HandleFunc("/api/v1/policies", handleListPolicies).Methods("GET")
-	r.HandleFunc("/api/v1/policies", handleSavePolicy).Methods("POST") // Assuming POST for saving/creating
-	r.HandleFunc("/api/v1/policies/{policy_name}", handleGetPolicy).Methods("GET")
+	applyAuthzMiddleware(r, "/api/v1/policies", "POST", authz.ResourceTypePolicy, authz.ActionSave, handleSavePolicy, extractPolicyName)
+	applyAuthzMiddleware(r, "/api/v1/policies", "GET", authz.ResourceTypePolicy, authz.ActionList, handleListPolicies, extractPolicyName)
+	applyAuthzMiddleware(r, "/api/v1/policies/{policy_name}", "GET", authz.ResourceTypePolicy, authz.ActionRead, handleGetPolicy, extractPolicyName)
 	// Note: UpdatePolicy and DeletePolicy might need explicit routes if they are different from SavePolicy.
 	// For now, SavePolicy handles both create and potentially updates if policy_name is provided.
 
@@ -191,7 +191,7 @@ func applyAuthzMiddleware(r *mux.Router, path, method, resourceType, action stri
 			// If resourceID is empty, it might be a collection-level operation (e.g., List, Create)
 			// The AuthzMiddleware and checkPermission should handle empty resourceID if applicable.
 
-			middleware := authz.AuthzMiddleware(authzChecker, resourceType, resourceID, action)
+			middleware := authz.AuthzMiddleware(authzChecker, resourceType, resourceID, action, authz.GetUserInfoFromRequest)
 			middleware(next).ServeHTTP(w, req)
 		})
 	})
