@@ -321,6 +321,7 @@ INSTALLED_APPS = [
 
     "taiga.base",
     "taiga.base.api",
+    "taiga.permissions",
     "taiga.locale",
     "taiga.events",
     "taiga.front",

@@ -145,3 +145,92 @@ class AuditLog(models.Model):
     def __str__(self):
         return f"{self.action} on {self.policy if self.policy else 'N/A'} at {self.performed_at.strftime('%Y-%m-%d %H:%M')}"
 
+
+# --- New models for Role Hierarchy and Group Management ---
+
+class Role(models.Model):
+    """
+    Represents a role in the system, supporting hierarchies.
+    Roles can have parent roles, creating a hierarchy of permissions.
+    """
+    name = models.CharField(
+        _("Role Name"),
+        max_length=255,
+        unique=True,
+        help_text=_("Unique name for the role.")
+    )
+    description = models.TextField(
+        _("Description"),
+        blank=True,
+        help_text=_("A brief description of the role and its purpose.")
+    )
+    # Many-to-many relationship to self to define parent-child role relationships.
+    # A role can have multiple parents, and multiple children.
+    parent_roles = models.ManyToManyField(
+        'self',
+        related_name='children',
+        blank=True,
+        symmetrical=False, # Typically hierarchies are not symmetrical
+        help_text=_("Direct parent roles. Defines the hierarchy.")
+    )
+    created_at = models.DateTimeField(_("Created At"), default=timezone.now)
+    updated_at = models.DateTimeField(_("Updated At"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("Role")
+        verbose_name_plural = _("Roles")
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        self.updated_at = timezone.now()
+        super().save(*args, **kwargs)
+
+    # Consider adding methods for role hierarchy traversal if needed for complex checks
+    # e.g., get_all_parent_roles(), get_all_child_roles()
+
+
+class Group(models.Model):
+    """
+    Represents a group of users.
+    Users can be members of groups, and permissions can be assigned to groups.
+    """
+    name = models.CharField(
+        _("Group Name"),
+        max_length=255,
+        unique=True,
+        help_text=_("Unique name for the group.")
+    )
+    description = models.TextField(
+        _("Description"),
+        blank=True,
+        help_text=_("A brief description of the group.")
+    )
+    # Many-to-many relationship to users.
+    # Assumes 'settings.AUTH_USER_MODEL' is the User model.
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name='groups',
+        blank=True,
+        help_text=_("Users who are members of this group.")
+    )
+    created_at = models.DateTimeField(_("Created At"), default=timezone.now)
+    updated_at = models.DateTimeField(_("Updated At"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("Group")
+        verbose_name_plural = _("Groups")
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        self.updated_at = timezone.now()
+        super().save(*args, **kwargs)
+
+    # Consider adding methods for managing group members if needed
+    # e.g., add_member(user), remove_member(user), is_member(user)
+

@@ -219,9 +219,9 @@ six==1.17.0
     #   serpy
 sqlparse==0.5.3
     # via django
-tifffile==2025.5.10
+tifffile==2024.8.30
     # via scikit-image
-tinycss2==1.5.0
+tinycss2==1.4.0
     # via
     #   cairosvg
     #   cssselect2
@@ -244,7 +244,7 @@ vine==5.1.0
     #   kombu
 wcwidth==0.2.14
     # via prompt-toolkit
-webcolors==25.10.0
+webcolors==24.11.1
     # via -r requirements.in
 webencodings==0.5.1
     # via

@@ -29,6 +29,24 @@ message Condition {
   string expression = 1; // e.g., "time.hour > 12" or "user.role == 'admin'"
 }
 
+// Define Role message for role hierarchies
+message Role {
+  string id = 1;
+  string name = 2;
+  // IDs of roles that are direct parents of this role.
+  // This defines the hierarchy.
+  repeated string parent_role_ids = 3;
+}
+
+// Define Group message for user group management
+message Group {
+  string id = 1;
+  string name = 2;
+  // Subjects that are members of this group.
+  // This can include users or other entities.
+  repeated Subject members = 3;
+}
+
 // Define PolicyRule message
 message PolicyRule {
   // Subjects allowed to perform the action
@@ -51,7 +69,95 @@ message Policy {
   string json_representation = 3;
 }
 
-// Define messages for API operations (e.g., CRUD for policies)
+// --- Role Management RPCs ---
+
+message CreateRoleRequest {
+  Role role = 1;
+}
+
+message CreateRoleResponse {
+  Role role = 1; // The created role
+}
+
+message GetRoleRequest {
+  string role_id = 1;
+}
+
+message GetRoleResponse {
+  Role role = 1;
+}
+
+message UpdateRoleRequest {
+  string role_id = 1;
+  // Fields to update. If a field is not set, it remains unchanged.
+  optional string name = 2;
+  repeated string parent_role_ids = 3; // Replaces existing parent IDs
+}
+
+message UpdateRoleResponse {
+  Role role = 1; // The updated role
+}
+
+message DeleteRoleRequest {
+  string role_id = 1;
+}
+
+message DeleteRoleResponse {
+  // Empty response, or a boolean indicating success
+}
+
+message ListRolesRequest {}
+
+message ListRolesResponse {
+  repeated Role roles = 1;
+}
+
+// --- Group Management RPCs ---
+
+message CreateGroupRequest {
+  Group group = 1;
+}
+
+message CreateGroupResponse {
+  Group group = 1; // The created group
+}
+
+message GetGroupRequest {
+  string group_id = 1;
+}
+
+message GetGroupResponse {
+  Group group = 1;
+}
+
+message UpdateGroupRequest {
+  string group_id = 1;
+  // Fields to update. If a field is not set, it remains unchanged.
+  optional string name = 2;
+  // Members are replaced entirely. To add/remove, send the full desired list.
+  repeated Subject members = 3;
+}
+
+message UpdateGroupResponse {
+  Group group = 1; // The updated group
+}
+
+message DeleteGroupRequest {
+  string group_id = 1;
+}
+
+message DeleteGroupResponse {
+  // Empty response, or a boolean indicating success
+}
+
+message ListGroupsRequest {}
+
+message ListGroupsResponse {
+  repeated Group groups = 1;
+}
+
+// --- Policy Management RPCs (existing) ---
+
 message GetPolicyRequest {
   string policy_name = 1;
 }
@@ -76,7 +182,22 @@ message ListPoliciesResponse {
 
 // Placeholder for service definitions if gRPC is used
 // service PolicyService {
+//   // Policy RPCs
 //   rpc GetPolicy(GetPolicyRequest) returns (GetPolicyResponse);
 //   rpc SavePolicy(SavePolicyRequest) returns (SavePolicyResponse);
 //   rpc ListPolicies(ListPoliciesRequest) returns (ListPoliciesResponse);
+
+//   // Role RPCs
+//   rpc CreateRole(CreateRoleRequest) returns (CreateRoleResponse);
+//   rpc GetRole(GetRoleRequest) returns (GetRoleResponse);
+//   rpc UpdateRole(UpdateRoleRequest) returns (UpdateRoleResponse);
+//   rpc DeleteRole(DeleteRoleRequest) returns (DeleteRoleResponse);
+//   rpc ListRoles(ListRolesRequest) returns (ListRolesResponse);
+
+//   // Group RPCs
+//   rpc CreateGroup(CreateGroupRequest) returns (CreateGroupResponse);
+//   rpc GetGroup(GetGroupRequest) returns (GetGroupResponse);
+//   rpc UpdateGroup(UpdateGroupRequest) returns (UpdateGroupResponse);
+//   rpc DeleteGroup(DeleteGroupRequest) returns (DeleteGroupResponse);
+//   rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse);
 // }
