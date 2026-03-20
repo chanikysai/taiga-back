@@ -1,68 +1,103 @@
 package main
 
 import (
+	"context"
+	"flag"
 	"fmt"
 	"log"
 	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
-	"github.com/permify/permify-go/pkg/client" // Assuming Permify Go SDK path
+	permify_client "github.com/permify/permify-go/pkg/client"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 
-	"taiga-back/pkg/gitops" // Adjust import path as necessary
+	"taiga-back/pkg/gitops"
 )
 
 func main() {
-	// Load configuration - this would typically come from environment variables or a config file
-	// For this example, we'll use hardcoded values or values from `settings.ts` if we were to load them.
-	// In a real CLI, you might use libraries like Viper or Cobra for config management.
+	var (
+		repoURL           string
+		branch            string
+		policyFilePattern string
+		permifyGRPCAddr   string
+		pollingInterval   time.Duration
+		repoLocalPath     string
+	)
 
-	// Using placeholder values for demonstration. In a real scenario, these would be dynamically loaded.
-	permifyAPIURL := os.Getenv("PERMIFY_API_URL")
-	if permifyAPIURL == "" {
-		// Fallback to default or error if not configured
-		// For now, let's assume it's configured or mock it in tests.
-		log.Println("Warning: PERMIFY_API_URL not set. Using placeholder.")
-		permifyAPIURL = "http://localhost:3476" // Default Permify API address
-	}
-	permifyAPIKey := os.Getenv("PERMIFY_API_KEY")
-	if permifyAPIKey == "" {
-		log.Println("Warning: PERMIFY_API_KEY not set. Using placeholder.")
-		// In a real app, this should be an error or a more secure handling mechanism.
-		// permifyAPIKey = "YOUR_PERMIFY_API_KEY"
-	}
+	flag.StringVar(&repoURL, "repo-url", "", "URL of the Git repository containing policy files")
+	flag.StringVar(&branch, "branch", "main", "Branch to monitor for policy changes")
+	flag.StringVar(&policyFilePattern, "policy-file-pattern", "*.perm", "Glob pattern for policy files (e.g., *.perm, policies/*.yaml)")
+	flag.StringVar(&permifyGRPCAddr, "permify-grpc-address", "localhost:6567", "Address of the Permify gRPC server")
+	flag.DurationVar(&pollingInterval, "polling-interval", 5*time.Minute, "Interval to check for new policy changes (e.g., 60s, 5m)")
+	flag.StringVar(&repoLocalPath, "repo-local-path", "permify-policies", "Local path to clone the Git repository")
 
-	repoPath := os.Getenv("GIT_REPO_PATH")
-	if repoPath == "" {
-		// Default to current directory if not specified, but ideally this should be an argument or config.
-		log.Println("Warning: GIT_REPO_PATH not set. Assuming current directory.")
-		// Set repoPath to "." to represent the current directory.
-		repoPath = "."
-	}
-	policyPath := os.Getenv("POLICY_PATH")
-	if policyPath == "" {
-		log.Println("Warning: POLICY_PATH not set. Using default 'policies/'.")
-		policyPath = "policies/"
-	}
-	branch := os.Getenv("GIT_BRANCH")
-	if branch == "" {
-		log.Println("Warning: GIT_BRANCH not set. Using default 'main'.")
-		branch = "main"
+	flag.Parse()
+
+	if repoURL == "" {
+		log.Fatal("Error: --repo-url is required")
 	}
 
-	// Initialize Permify client
-	// This part might need adjustment based on the actual permify-go SDK usage
-	permifyClient, err := client.NewPermifyClient(client.WithAddress(permifyAPIURL), client.WithApiKey(permifyAPIKey))
+	log.Printf("Starting Permify GitOps Syncer with settings:")
+	log.Printf("  Repo URL: %s", repoURL)
+	log.Printf("  Branch: %s", branch)
+	log.Printf("  Policy File Pattern: %s", policyFilePattern)
+	log.Printf("  Permify gRPC Address: %s", permifyGRPCAddr)
+	log.Printf("  Polling Interval: %s", pollingInterval)
+	log.Printf("  Repo Local Path: %s", repoLocalPath)
+
+	// --- Initialize Permify gRPC Client ---
+	conn, err := grpc.Dial(permifyGRPCAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Fatalf("Failed to connect to Permify gRPC server at %s: %v", permifyGRPCAddr, err)
+	}
+	defer conn.Close()
+
+	// Initialize the Permify Go Client
+	// Note: The permify-go client library often wraps gRPC connections.
+	// You might need to adjust this initialization based on its specific API.
+	permifyClient, err := permify_client.NewClient(permify_client.WithGRPCDialOptions(permify_client.WithGRPCConnection(conn)))
 	if err != nil {
 		log.Fatalf("Failed to create Permify client: %v", err)
 	}
+	defer permifyClient.Close()
 
-	// Initialize Git repository client using the concrete RealGitRepo implementation
-	gitRepo := gitops.NewRealGitRepo(repoPath)
-
-	// Create and run the Syncer, passing the branch configuration
-	syncer := gitops.NewSyncer(permifyClient, gitRepo, policyPath, branch)
-	if err := syncer.Sync(); err != nil {
-		log.Fatalf("Policy sync failed: %v", err)
+	// --- Initialize GitOps Syncer ---
+	syncer, err := gitops.NewSyncer(permifyClient, repoLocalPath, repoURL, branch, policyFilePattern)
+	if err != nil {
+		log.Fatalf("Failed to create GitOps Syncer: %v", err)
 	}
 
-	fmt.Println("Policy sync process completed.")
+	// --- Setup context for graceful shutdown ---
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	// --- Run initial sync immediately ---
+	log.Println("Performing initial policy sync...")
+	if err := syncer.SyncPolicies(ctx); err != nil {
+		log.Printf("Initial policy sync failed: %v", err)
+	} else {
+		log.Println("Initial policy sync completed successfully.")
+	}
+
+	// --- Start periodic synchronization ---
+	ticker := time.NewTicker(pollingInterval)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ticker.C:
+			log.Println("Performing scheduled policy sync...")
+			if err := syncer.SyncPolicies(ctx); err != nil {
+				log.Printf("Scheduled policy sync failed: %v", err)
+			} else {
+				log.Println("Scheduled policy sync completed successfully.")
+			}
+		case <-ctx.Done():
+			log.Println("Shutting down Permify GitOps Syncer...")
+			return
+		}
+	}
 }

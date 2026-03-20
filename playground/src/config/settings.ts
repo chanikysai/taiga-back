@@ -1,5 +1,5 @@
 export const settings = {
-  // Other settings...
+  
   gitOps: {
     enabled: false, // Default to disabled
     repoUrl: '',    // URL of the Git repository
