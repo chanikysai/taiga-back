@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policy Performance Benchmarker</title>
+    <link rel="stylesheet" href="/public/css/policy_simulator.css"> <!-- Reusing existing styles -->
+    <link rel="stylesheet" href="/public/css/performance_benchmarker.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>Policy Performance Benchmarker</h1>
+        <div class="benchmark-area">
+            <div class="input-section card">
+                <h2>Benchmark Configuration</h2>
+                <form id="benchmark-form">
+                    <h3>Simulation Input (for each request)</h3>
+                    <div class="form-group">
+                        <label for="user-id">User ID</label>
+                        <input type="text" id="user-id" name="user-id" required placeholder="e.g., user-123">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-name">User Name</label>
+                        <input type="text" id="user-name" name="user-name" placeholder="e.g., Alice">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-roles">User Roles (comma-separated)</label>
+                        <input type="text" id="user-roles" name="user-roles" placeholder="e.g., admin,editor">
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-id">Resource ID</label>
+                        <input type="text" id="resource-id" name="resource-id" required placeholder="e.g., doc-abc">
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-type">Resource Type</label>
+                        <input type="text" id="resource-type" name="resource-type" required placeholder="e.g., document">
+                    </div>
+                    <div class="form-group">
+                        <label for="action">Action</label>
+                        <select id="action" name="action" required>
+                            <option value="read">Read</option>
+                            <option value="write">Write</option>
+                            <option value="delete">Delete</option>
+                            <option value="list">List</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="context">Context (JSON)</label>
+                        <textarea id="context" name="context" rows="4" placeholder='e.g., {"tenant_id": "tnt-xyz", "project_id": "proj-1"}'></textarea>
+                    </div>
+
+                    <h3>Benchmark Parameters</h3>
+                    <div class="form-group">
+                        <label for="num-requests">Number of Requests</label>
+                        <input type="number" id="num-requests" name="num-requests" min="1" value="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="concurrency">Concurrency (Goroutines)</label>
+                        <input type="number" id="concurrency" name="concurrency" min="1" value="10" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Run Benchmark</button>
+                </form>
+            </div>
+
+            <div class="results-section card" id="results-section" style="display: none;">
+                <h2>Benchmark Results</h2>
+                <div id="loading-state" class="loading-state">
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                    <div class="skeleton-item"></div>
+                </div>
+                <div id="empty-state" class="empty-state">
+                    <span class="icon">📈</span>
+                    <p>No benchmark results yet. Configure and run a test.</p>
+                </div>
+                <div id="error-state" class="error-state" style="display: none;">
+                    <span class="icon">⚠️</span>
+                    <p>An error occurred during benchmarking.</p>
+                    <p id="error-message"></p>
+                    <button class="btn btn-secondary retry-btn">Retry</button>
+                </div>
+                <div id="benchmark-output" style="display: none;">
+                    <p><strong>Total Requests:</strong> <span id="total-requests"></span></p>
+                    <p><strong>Successful Requests:</strong> <span id="success-count"></span></p>
+                    <p><strong>Failed Requests:</strong> <span id="error-count"></span></p>
+                    <p><strong>Total Duration:</strong> <span id="total-duration"></span> ms</p>
+                    <p><strong>Average Latency:</strong> <span id="average-latency"></span> ms</p>
+                    <p><strong>Throughput:</strong> <span id="throughput"></span> requests/sec</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/public/js/performance_benchmarker.js"></script>
+</body>
+</html>

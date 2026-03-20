@@ -1,0 +1,56 @@
+/* public/css/performance_benchmarker.css */
+
+/* Specific styles for the Performance Benchmarker, if needed */
+/* Otherwise, it will inherit heavily from policy_simulator.css */
+
+.benchmark-area {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap; /* Allows wrapping on smaller screens */
+    align-items: flex-start;
+}
+
+.benchmark-area > div {
+    flex: 1;
+    min-width: 300px; /* Ensure cards don't get too small */
+}
+
+/* Adjustments for icons in empty state */
+.empty-state .icon {
+    font-size: 3em; /* Larger icon for visual appeal */
+    margin-bottom: 10px;
+    display: block; /* Make it a block element to center easier */
+    text-align: center;
+}
+
+/* Skeleton loader adjustments for benchmark results */
+.loading-state .skeleton-item {
+    height: 20px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, var(--color-border) 25%, #e0e0e0 50%, var(--color-border) 75%);
+    background-size: 200% 100%;
+    animation: pulse 1.5s infinite;
+    border-radius: var(--radius);
+}
+
+.loading-state .skeleton-item:nth-child(1) { width: 90%; }
+.loading-state .skeleton-item:nth-child(2) { width: 95%; }
+.loading-state .skeleton-item:nth-child(3) { width: 80%; }
+.loading-state .skeleton-item:nth-child(4) { width: 85%; }
+.loading-state .skeleton-item:nth-child(5) { width: 70%; }
+
+@keyframes pulse {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .benchmark-area {
+        flex-direction: column;
+    }
+    .benchmark-area > div {
+        min-width: unset; /* Allow full width on small screens */
+        width: 100%;
+    }
+}

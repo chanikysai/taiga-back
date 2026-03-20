@@ -78,6 +78,7 @@ func main() {
 	// This endpoint is NOT protected by Permify's internal authz for now,
 	// as it's a simulation/playground feature.
 	r.HandleFunc("/api/v1/policies/simulate", policySimulationHandler).Methods("POST")
+	r.HandleFunc("/api/v1/policies/benchmark", policyBenchmarkHandler).Methods("POST")
 
 	// New API endpoint for real-time policy enforcement metrics
 	// This endpoint might also need protection depending on requirements.
