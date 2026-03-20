@@ -68,6 +68,16 @@ func init() {
 }
 
 func main() {
+	r := setupRouter()
+
+	port := "8080" // Default port, can be made configurable
+	log.Printf("Starting server on :%s
+", port)
+	log.Fatal(http.ListenAndServe(":"+port, r))
+}
+
+// setupRouter initializes and configures the HTTP router with all routes.
+func setupRouter() *mux.Router {
 	r := mux.NewRouter()
 
 	// Serve static files from the public directory
@@ -113,10 +123,44 @@ func main() {
 		http.ServeFile(w, r, "./public/policy_simulator.html")
 	}).Methods("GET")
 
-	port := "8080" // Default port, can be made configurable
-	log.Printf("Starting server on :%s
-", port)
-	log.Fatal(http.ListenAndServe(":"+port, r))
+	// Serve the performance benchmarker UI file
+	r.HandleFunc("/benchmark", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./public/performance_benchmarker.html")
+	}).Methods("GET")
+
+	return r
+}
+
+// policyBenchmarkHandler handles the API endpoint for policy performance benchmarking.
+func policyBenchmarkHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	var benchInput evaluator.BenchmarkInput
+	decoder := json.NewDecoder(r.Body)
+	if err := decoder.Decode(&benchInput); err != nil {
+		http.Error(w, fmt.Sprintf("Invalid request body: %v", err), http.StatusBadRequest)
+		return
+	}
+	defer r.Body.Close()
+
+	if benchInput.NumRequests <= 0 {
+		http.Error(w, "num_requests must be greater than 0", http.StatusBadRequest)
+		return
+	}
+	if benchInput.Concurrency <= 0 {
+		http.Error(w, "concurrency must be greater than 0", http.StatusBadRequest)
+		return
+	}
+
+	result := evaluator.RunBenchmark(benchInput)
+
+	if result.ErrorMessage != "" {
+		http.Error(w, result.ErrorMessage, http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(result)
 }
 
 // --- HTTP Handlers for Permify Admin APIs ---
@@ -275,7 +319,7 @@ func handleUpdateRole(w http.ResponseWriter, r *http.Request) {
 	// Stubbing response:
 	updatedRole := &permify_pb.Role{
 		Id:   roleID,
-		Name: req.Role.Name, // Use updated name
+		Name: req.Role.Name,
 		// Other fields...
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -296,11 +340,9 @@ func handleDeleteRole(w http.ResponseWriter, r *http.Request) {
 	var req permify_pb.DeleteRoleRequest
 	req.RoleId = roleID
 
-	// Call the service:
 	// _, err = roleService.DeleteRole(r.Context(), &req)
-	// Stubbing response:
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusNoContent) // Typically 204 No Content for successful delete
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // --- Group Management Handlers ---
